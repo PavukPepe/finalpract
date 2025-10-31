@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title th:text="${product.id != null ? 'Edit Product' : 'Create Product'} + ' - Dish Shop'">Product Form - Dish Shop</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+</head>
+<body>
+    <div th:replace="~{fragments/navbar :: navbar}"></div>
+
+    <div class="container mt-4">
+        <h2 th:text="${product.id != null ? 'Edit Product' : 'Create Product'}">Product Form</h2>
+
+        <form th:action="${product.id != null ? '/products/edit/' + product.id : '/products/create'}"
+              th:object="${product}"
+              method="post">
+            <div class="row">
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="name" class="form-label">Product Name *</label>
+                        <input type="text" class="form-control" id="name" th:field="*{name}" required>
+                        <div th:if="${#fields.hasErrors('name')}" class="text-danger" th:errors="*{name}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="description" class="form-label">Description</label>
+                        <textarea class="form-control" id="description" th:field="*{description}" rows="4"></textarea>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="price" class="form-label">Price *</label>
+                        <input type="number" step="0.01" class="form-control" id="price" th:field="*{price}" required>
+                        <div th:if="${#fields.hasErrors('price')}" class="text-danger" th:errors="*{price}"></div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="stockQuantity" class="form-label">Stock Quantity *</label>
+                        <input type="number" class="form-control" id="stockQuantity" th:field="*{stockQuantity}" required>
+                        <div th:if="${#fields.hasErrors('stockQuantity')}" class="text-danger" th:errors="*{stockQuantity}"></div>
+                    </div>
+                </div>
+
+                <div class="col-md-6">
+                    <div class="mb-3">
+                        <label for="categoryId" class="form-label">Category *</label>
+                        <select class="form-select" id="categoryId" th:field="*{categoryId}" required>
+                            <option value="">Select Category</option>
+                            <option th:each="category : ${categories}"
+                                    th:value="${category.id}"
+                                    th:text="${category.name}">Category</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="materialId" class="form-label">Material *</label>
+                        <select class="form-select" id="materialId" th:field="*{materialId}" required>
+                            <option value="">Select Material</option>
+                            <option th:each="material : ${materials}"
+                                    th:value="${material.id}"
+                                    th:text="${material.name}">Material</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="manufacturerId" class="form-label">Manufacturer *</label>
+                        <select class="form-select" id="manufacturerId" th:field="*{manufacturerId}" required>
+                            <option value="">Select Manufacturer</option>
+                            <option th:each="manufacturer : ${manufacturers}"
+                                    th:value="${manufacturer.id}"
+                                    th:text="${manufacturer.name}">Manufacturer</option>
+                        </select>
+                    </div>
+
+                    <div class="mb-3">
+                        <label for="imageUrl" class="form-label">Image URL</label>
+                        <input type="text" class="form-control" id="imageUrl" th:field="*{imageUrl}">
+                    </div>
+                </div>
+            </div>
+
+            <div class="mb-3">
+                <button type="submit" class="btn btn-primary">Save Product</button>
+                <a th:href="@{/products}" class="btn btn-secondary">Cancel</a>
+            </div>
+        </form>
+    </div>
+
+    <div th:replace="~{fragments/footer :: footer}"></div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

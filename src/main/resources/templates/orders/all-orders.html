@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html xmlns:th="http://www.thymeleaf.org"
+      xmlns:sec="http://www.thymeleaf.org/extras/spring-security">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Все заказы</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+</head>
+<body>
+<div th:replace="~{fragments/navbar :: navbar}"></div>
+
+<div class="container mt-4">
+    <h2>Все заказы</h2>
+
+    <div th:if="${orders.empty}" class="alert alert-info">
+        Заказов пока нет
+    </div>
+
+    <div th:if="${!orders.empty}">
+        <table class="table table-striped">
+            <thead>
+            <tr>
+                <th>ID</th>
+                <th>Клиент</th>
+                <th>Дата заказа</th>
+                <th>Статус</th>
+                <th>Товары</th>
+                <th>Общая сумма</th>
+                <th>Действия</th>
+            </tr>
+            </thead>
+            <tbody>
+            <tr th:each="order : ${orders}">
+                <td th:text="${order.id}"></td>
+                <td th:text="${order.username}"></td>
+                <td th:text="${#temporals.format(order.orderDate, 'dd.MM.yyyy HH:mm')}"></td>
+                <td>
+                    <span th:class="'badge ' + ${order.status == 'COMPLETED' ? 'bg-success' :
+                                                   order.status == 'CANCELLED' ? 'bg-danger' :
+                                                   order.status == 'PROCESSING' ? 'bg-warning' : 'bg-secondary'}"
+                          th:text="${order.status}"></span>
+                </td>
+                <td>
+                    <div th:each="item : ${order.items}">
+                        <span th:text="${item.productName}"></span>
+                        <small class="text-muted">x<span th:text="${item.quantity}"></span></small>
+                    </div>
+                </td>
+                <td th:text="${order.totalAmount} + ' ₽'"></td>
+                <td>
+                    <form th:action="@{/orders/{id}/status(id=${order.id})}" method="post" class="d-flex gap-2">
+                        <select name="status" class="form-select form-select-sm" style="width: auto;">
+                            <option value="PENDING" th:selected="${order.status == 'PENDING'}">PENDING</option>
+                            <option value="PROCESSING" th:selected="${order.status == 'PROCESSING'}">PROCESSING</option>
+                            <option value="COMPLETED" th:selected="${order.status == 'COMPLETED'}">COMPLETED</option>
+                            <option value="CANCELLED" th:selected="${order.status == 'CANCELLED'}">CANCELLED</option>
+                        </select>
+                        <button type="submit" class="btn btn-sm btn-primary">Обновить</button>
+                    </form>
+                </td>
+            </tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<div th:replace="~{fragments/footer :: footer}"></div>
+<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
